@@ -1,0 +1,8 @@
+PLAN.pdf
+.env
+vendor/
+web/node_modules/
+web/dist/
+.phpunit.result.cache
+storage/
+*.log
