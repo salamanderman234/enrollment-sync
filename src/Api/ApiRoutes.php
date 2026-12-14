@@ -10,6 +10,5 @@ final class ApiRoutes {
 	private string $prefix = "api";
 
 	public function __construct( Router $router ) {
-		$router->add( 'GET', "/{$this->prefix}/hi", new HiController() );
 	}
 }

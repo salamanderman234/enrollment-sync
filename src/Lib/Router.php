@@ -23,6 +23,16 @@ final class Router
             : $handler->handle(...);
     }
 
+	public function register(string $path, object $controller): void {
+		$methods = array( 'Get', 'Post', 'Put', 'Patch', 'Delete' );
+
+		foreach( $methods as $method ) {
+			if ( method_exists( $controller, $method ) ) {
+				$this->routes[strtoupper($method)][$path] = $controller->$method(...);
+			}
+		}
+	}
+
     public function dispatch(Request $request): JsonResponse
     {
         $handler = $this->routes[$request->method][$request->path] ?? null;
