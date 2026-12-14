@@ -33,7 +33,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: ["php", "-S", "0.0.0.0:8080", "-t", "public", "public/index.php"]
+    command:
+      [
+        "sh",
+        "-c",
+        "if [ ! -f vendor/autoload.php ]; then COMPOSER_MEMORY_LIMIT=-1 COMPOSER_ALLOW_SUPERUSER=1 composer install --no-interaction; fi && php -S 0.0.0.0:8080 -t public public/index.php"
+      ]
 
   web:
     image: node:22

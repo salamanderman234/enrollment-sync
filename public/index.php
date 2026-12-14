@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-header('Content-Type: application/json; charset=utf-8');
+use EnrolmentSync\Api\ApiRoutes;
+use EnrolmentSync\Lib\JsonResponse;
+use EnrolmentSync\Lib\Request;
+use EnrolmentSync\Lib\Router;
 
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$router     = new Router();
+$api_routes = new ApiRoutes( $router );
 
-if ($method === 'GET' && $path === '/api/health') {
-    echo json_encode(['status' => 'ok'], JSON_THROW_ON_ERROR);
+try {
+    $request = Request::fromGlobals();
+} catch (InvalidArgumentException $e) {
+    (new JsonResponse(['error' => $e->getMessage()], 400))->send();
     exit;
 }
 
-http_response_code(404);
-echo json_encode(['error' => 'Not Found'], JSON_THROW_ON_ERROR);
+$router->dispatch($request)->send();
