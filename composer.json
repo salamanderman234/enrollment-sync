@@ -24,9 +24,9 @@
         }
     },
     "scripts": {
-        "test": "phpunit",
-        "cs": "phpcs",
-        "cbf": "phpcbf"
+        "test": "php vendor/bin/phpunit",
+        "cs": "php vendor/bin/phpcs",
+        "cbf": "php vendor/bin/phpcbf"
     },
     "config": {
         "sort-packages": true
