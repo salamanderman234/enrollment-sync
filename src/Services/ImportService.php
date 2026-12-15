@@ -104,7 +104,7 @@ final readonly class ImportService {
                     'ends_at',
                     'status',
                     'source_updated_at',
-                ]);
+                ], ',', '"', '');
             }
         }
 
@@ -441,7 +441,7 @@ final readonly class ImportService {
                 $raw['ends_at'] ?? '',
                 $raw['status'] ?? '',
                 $raw['source_updated_at'] ?? '',
-            ]);
+            ], ',', '"', '');
         }
     }
 }
