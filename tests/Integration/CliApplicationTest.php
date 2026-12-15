@@ -6,6 +6,8 @@ namespace EnrolmentSync\Tests\Integration;
 
 use EnrolmentSync\Bootstrap;
 use EnrolmentSync\Interfaces\Cli\CliApplication;
+use EnrolmentSync\Interfaces\Cli\Commands\CreateSchemaCommand;
+use EnrolmentSync\Interfaces\Cli\Commands\ImportCommand;
 use PHPUnit\Framework\TestCase;
 
 final class CliApplicationTest extends TestCase {
@@ -16,10 +18,14 @@ final class CliApplicationTest extends TestCase {
     private array $tempFiles = [];
 
     protected function setUp(): void {
-        $this->cli = new CliApplication();
         $this->app = Bootstrap::create();
         $this->app->schemaManager->createSchema();
         $this->app->connection->exec('TRUNCATE TABLE enrolments, users, import_runs RESTART IDENTITY CASCADE');
+
+        $this->cli = new CliApplication([
+            new CreateSchemaCommand($this->app->schemaManager),
+            new ImportCommand($this->app->importService),
+        ]);
     }
 
     protected function tearDown(): void {

@@ -5,7 +5,27 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+use EnrolmentSync\Bootstrap;
 use EnrolmentSync\Interfaces\Cli\CliApplication;
+use EnrolmentSync\Interfaces\Cli\Commands\CreateSchemaCommand;
+use EnrolmentSync\Interfaces\Cli\Commands\ImportCommand;
 
-$app = new CliApplication();
-exit($app->run($argv));
+$firstArg = $argv[1] ?? null;
+if ($firstArg === null || $firstArg === '--help' || $firstArg === '-h') {
+    $cli = new CliApplication([]);
+    exit($cli->run($argv));
+}
+
+try {
+    $app = Bootstrap::create();
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Error: ' . $e->getMessage() . "\n");
+    exit(1);
+}
+
+$cli = new CliApplication([
+    new CreateSchemaCommand($app->schemaManager),
+    new ImportCommand($app->importService),
+]);
+
+exit($cli->run($argv));
