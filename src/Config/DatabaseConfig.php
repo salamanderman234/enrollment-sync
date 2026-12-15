@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace EnrolmentSync\Config;
 
-final readonly class DatabaseConfig
-{
+final readonly class DatabaseConfig {
     public function __construct(
         public string $host,
         public int $port,
@@ -18,8 +17,7 @@ final readonly class DatabaseConfig
     /**
      * @param array<string, mixed> $env
      */
-    public static function fromEnvironment(array $env = []): self
-    {
+    public static function fromEnvironment(array $env = []): self {
         $get = static function (string $key, string $default) use ($env): string {
             if (array_key_exists($key, $env) && is_string($env[$key]) && $env[$key] !== '') {
                 return $env[$key];
@@ -42,8 +40,7 @@ final readonly class DatabaseConfig
         );
     }
 
-    public function dsn(): string
-    {
+    public function dsn(): string {
         return sprintf(
             'pgsql:host=%s;port=%d;dbname=%s',
             $this->host,

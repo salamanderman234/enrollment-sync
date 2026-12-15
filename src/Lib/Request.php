@@ -7,8 +7,7 @@ namespace EnrolmentSync\Lib;
 use InvalidArgumentException;
 use JsonException;
 
-final readonly class Request
-{
+final readonly class Request {
     /**
      * @param array<string, string> $query
      * @param array<string, mixed> $body
@@ -23,8 +22,7 @@ final readonly class Request
     ) {
     }
 
-    public static function fromGlobals(): self
-    {
+    public static function fromGlobals(): self {
         $method = strtoupper(is_string($_SERVER['REQUEST_METHOD'] ?? null) ? $_SERVER['REQUEST_METHOD'] : 'GET');
         $rawUri = is_string($_SERVER['REQUEST_URI'] ?? null) ? $_SERVER['REQUEST_URI'] : '/';
         $parsedPath = parse_url($rawUri, PHP_URL_PATH);
@@ -48,26 +46,22 @@ final readonly class Request
         );
     }
 
-    public function query(string $key, ?string $default = null): ?string
-    {
+    public function query(string $key, ?string $default = null): ?string {
         return $this->query[$key] ?? $default;
     }
 
-    public function input(string $key, mixed $default = null): mixed
-    {
+    public function input(string $key, mixed $default = null): mixed {
         return $this->body[$key] ?? $default;
     }
 
-    public function file(string $key): ?UploadedFile
-    {
+    public function file(string $key): ?UploadedFile {
         return $this->files[$key] ?? null;
     }
 
     /**
      * @return array<string, mixed>
      */
-    private static function parseJsonBody(): array
-    {
+    private static function parseJsonBody(): array {
         $contentType = is_string($_SERVER['CONTENT_TYPE'] ?? null) ? $_SERVER['CONTENT_TYPE'] : '';
         if (!str_contains(strtolower($contentType), 'application/json')) {
             return [];
@@ -95,8 +89,7 @@ final readonly class Request
      * @param array<string, mixed> $rawFiles
      * @return array<string, UploadedFile>
      */
-    private static function parseFiles(array $rawFiles): array
-    {
+    private static function parseFiles(array $rawFiles): array {
         $files = [];
 
         foreach ($rawFiles as $key => $info) {

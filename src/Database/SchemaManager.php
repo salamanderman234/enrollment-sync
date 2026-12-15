@@ -7,16 +7,14 @@ namespace EnrolmentSync\Database;
 use PDO;
 use RuntimeException;
 
-final readonly class SchemaManager
-{
+final readonly class SchemaManager {
     public function __construct(
         private PDO $pdo,
         private string $schemaPath,
     ) {
     }
 
-    public function createSchema(): void
-    {
+    public function createSchema(): void {
         if (!is_file($this->schemaPath) || !is_readable($this->schemaPath)) {
             throw new RuntimeException(sprintf('Schema file not found or unreadable: %s', $this->schemaPath));
         }

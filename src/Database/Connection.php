@@ -7,10 +7,8 @@ namespace EnrolmentSync\Database;
 use EnrolmentSync\Config\DatabaseConfig;
 use PDO;
 
-final class Connection
-{
-    public static function create(DatabaseConfig $config): PDO
-    {
+final class Connection {
+    public static function create(DatabaseConfig $config): PDO {
         $pdo = new PDO(
             $config->dsn(),
             $config->user,

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace EnrolmentSync\Lib;
 
-final readonly class UploadedFile
-{
+final readonly class UploadedFile {
     public function __construct(
         public string $name,
         public string $type,
@@ -15,8 +14,7 @@ final readonly class UploadedFile
     ) {
     }
 
-    public function isValid(): bool
-    {
+    public function isValid(): bool {
         return $this->error === UPLOAD_ERR_OK && $this->tmpPath !== '';
     }
 }

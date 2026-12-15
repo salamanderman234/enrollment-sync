@@ -4,14 +4,28 @@ declare(strict_types=1);
 
 namespace EnrolmentSync\Interfaces\Api;
 
+use EnrolmentSync\Bootstrap;
 use EnrolmentSync\Interfaces\Api\Controllers\DataController;
+use EnrolmentSync\Interfaces\Api\Controllers\ImportController;
+use EnrolmentSync\Lib\JsonResponse;
 use EnrolmentSync\Lib\Router;
-use EnrolmentSync\Services\DataService;
 
-final class ApiRoutes {
-	private string $prefix = "api";
+final readonly class ApiRoutes {
+    private const string PREFIX = '/api';
 
-	public function __construct( Router $router, DataService $service ) {
-		$router->register("/{$this->prefix}/data", new DataController( $service ));
-	}
+    public function __construct(
+        private Router $router,
+        private Bootstrap $app,
+    ) {
+        $this->registerRoutes();
+    }
+
+    private function registerRoutes(): void {
+        $this->router->add('GET', self::PREFIX . '/health', static fn (): JsonResponse => new JsonResponse([
+            'status' => 'ok',
+        ]));
+
+        $this->router->register(self::PREFIX . '/data', new DataController($this->app->dataService));
+        $this->router->register(self::PREFIX . '/import', new ImportController());
+    }
 }

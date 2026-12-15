@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace EnrolmentSync\Interfaces\Api\Controllers;
 
-use EnrolmentSync\Lib\Request;
 use EnrolmentSync\Lib\JsonResponse;
+use EnrolmentSync\Lib\Request;
 
-final class ApiRoutes {
-	public function handle(Request $request): JsonResponse {
+final readonly class ImportController {
+    public function post(Request $request): JsonResponse {
         return new JsonResponse([
-            'message' => 'hi',
-            'query' => $request->query,
-        ]);
+            'status' => 'not_implemented',
+        ], 501);
     }
 }

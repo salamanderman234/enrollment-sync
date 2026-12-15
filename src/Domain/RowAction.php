@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace EnrolmentSync\Domain;
 
-enum RowAction: string
-{
+enum RowAction: string {
     case Create = 'create';
     case Update = 'update';
     case Unchanged = 'unchanged';

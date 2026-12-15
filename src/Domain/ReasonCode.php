@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace EnrolmentSync\Domain;
 
-enum ReasonCode: string
-{
+enum ReasonCode: string {
     case Ok = 'ok';
     case InvalidEmail = 'invalid_email';
     case MissingField = 'missing_field';

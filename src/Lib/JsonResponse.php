@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace EnrolmentSync\Lib;
 
-final readonly class JsonResponse
-{
+final readonly class JsonResponse implements Response {
     /**
      * @param array<string, mixed> $payload
      */
@@ -15,8 +14,7 @@ final readonly class JsonResponse
     ) {
     }
 
-    public function send(): void
-    {
+    public function send(): void {
         http_response_code($this->statusCode);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($this->payload, JSON_THROW_ON_ERROR);

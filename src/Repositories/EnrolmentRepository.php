@@ -5,22 +5,17 @@ declare(strict_types=1);
 namespace EnrolmentSync\Repositories;
 
 use PDO;
-use Throwable;
 
-final class Repository
-{
-    private const int IMPORT_ADVISORY_LOCK_KEY = 1001;
-
+final readonly class EnrolmentRepository {
     public function __construct(
-        private readonly PDO $connection,
+        private PDO $connection,
     ) {
     }
 
     /**
      * @return list<array<string, mixed>>
      */
-    public function getData(int $limit = 50, int $offset = 0): array
-    {
+    public function getData(int $limit = 50, int $offset = 0): array {
         $limit = max(1, min($limit, 500));
         $offset = max(0, $offset);
 
@@ -49,43 +44,7 @@ final class Repository
         return $statement->fetchAll();
     }
 
-    public function upsertUser(
-        string $email,
-        string $firstName,
-        string $lastName,
-        string $sourceUpdatedAtUtc,
-    ): int {
-        $statement = $this->connection->prepare('
-            WITH ins AS (
-                INSERT INTO users (email, first_name, last_name, source_updated_at)
-                VALUES (:email, :first_name, :last_name, :source_updated_at)
-                ON CONFLICT (email) DO UPDATE
-                SET
-                    first_name = EXCLUDED.first_name,
-                    last_name = EXCLUDED.last_name,
-                    source_updated_at = EXCLUDED.source_updated_at,
-                    updated_at = NOW()
-                WHERE EXCLUDED.source_updated_at > users.source_updated_at
-                RETURNING id
-            )
-            SELECT id FROM ins
-            UNION ALL
-            SELECT id FROM users WHERE email = :email_lookup
-            LIMIT 1
-        ');
-
-        $statement->execute([
-            ':email' => $email,
-            ':first_name' => $firstName,
-            ':last_name' => $lastName,
-            ':source_updated_at' => $sourceUpdatedAtUtc,
-            ':email_lookup' => $email,
-        ]);
-
-        return (int) $statement->fetchColumn();
-    }
-
-    public function upsertEnrolment(
+    public function upsert(
         int $userId,
         string $courseCode,
         string $role,
@@ -131,7 +90,7 @@ final class Repository
         return $statement->rowCount() > 0;
     }
 
-    public function updateEnrolment(
+    public function update(
         int $id,
         string $role,
         string $startsAtUtc,
@@ -163,32 +122,5 @@ final class Repository
         ]);
 
         return $statement->rowCount() > 0;
-    }
-
-    /**
-     * @template T
-     * @param callable(): T $callback
-     * @return T
-     */
-    public function runInImportTransaction(callable $callback): mixed
-    {
-        $this->connection->beginTransaction();
-
-        try {
-            $statement = $this->connection->prepare('SELECT pg_advisory_xact_lock(:key)');
-            $statement->bindValue(':key', self::IMPORT_ADVISORY_LOCK_KEY, PDO::PARAM_INT);
-            $statement->execute();
-
-            $result = $callback();
-            $this->connection->commit();
-
-            return $result;
-        } catch (Throwable $e) {
-            if ($this->connection->inTransaction()) {
-                $this->connection->rollBack();
-            }
-
-            throw $e;
-        }
     }
 }

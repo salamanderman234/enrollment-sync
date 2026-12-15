@@ -6,35 +6,30 @@ namespace EnrolmentSync\Lib;
 
 use Throwable;
 
-final class Router
-{
+final class Router {
+    private const array HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete'];
+
     /**
-     * @var array<string, array<string, callable(Request): JsonResponse>>
+     * @var array<string, array<string, callable(Request): Response>>
      */
     private array $routes = [];
 
     /**
-     * @param callable(Request): JsonResponse|Controller $handler
+     * @param callable(Request): Response $handler
      */
-    public function add(string $method, string $path, callable|Controller $handler): void
-    {
-        $this->routes[strtoupper($method)][$path] = is_callable($handler)
-            ? $handler
-            : $handler->handle(...);
+    public function add(string $method, string $path, callable $handler): void {
+        $this->routes[strtoupper($method)][$path] = $handler;
     }
 
-	public function register(string $path, object $controller): void {
-		$methods = array( 'Get', 'Post', 'Put', 'Patch', 'Delete' );
+    public function register(string $path, object $controller): void {
+        foreach (self::HTTP_METHODS as $method) {
+            if (is_callable([$controller, $method])) {
+                $this->routes[strtoupper($method)][$path] = $controller->$method(...);
+            }
+        }
+    }
 
-		foreach( $methods as $method ) {
-			if ( method_exists( $controller, $method ) ) {
-				$this->routes[strtoupper($method)][$path] = $controller->$method(...);
-			}
-		}
-	}
-
-    public function dispatch(Request $request): JsonResponse
-    {
+    public function dispatch(Request $request): Response {
         $handler = $this->routes[$request->method][$request->path] ?? null;
 
         if ($handler === null) {

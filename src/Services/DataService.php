@@ -4,19 +4,24 @@ declare(strict_types=1);
 
 namespace EnrolmentSync\Services;
 
-use EnrolmentSync\Repositories\Repository;
+use EnrolmentSync\Repositories\EnrolmentRepository;
 
-final class DataService {
-	private Repository $repository;
+final readonly class DataService {
+    private const int DEFAULT_LIMIT = 50;
 
-	public function __construct( Repository $repository ) {
-		$this->repository = $repository;
-	}
+    public function __construct(
+        private EnrolmentRepository $enrolmentRepository,
+    ) {
+    }
 
-	public function getData( int $page = 1 ): array {
-		$limit  = 50;
-		$offset = $page * $limit - $limit;
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getData(int $page = 1): array {
+        $page = max(1, $page);
+        $limit = self::DEFAULT_LIMIT;
+        $offset = ($page - 1) * $limit;
 
-		return $this->repository->getData( $limit, $offset );
-	}
+        return $this->enrolmentRepository->getData($limit, $offset);
+    }
 }

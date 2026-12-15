@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace EnrolmentSync\Interfaces\Api\Controllers;
 
-use EnrolmentSync\Lib\Controller;
-use EnrolmentSync\Lib\Request;
 use EnrolmentSync\Lib\JsonResponse;
+use EnrolmentSync\Lib\Request;
+use EnrolmentSync\Services\DataService;
 
-final class DataController extends Controller {
-	public function Get( Request $request ): JsonResponse {
-		$page  = (int) $request->query( 'page', '1' );
-		$datas = $this->services->getData( $page );
+final readonly class DataController {
+    public function __construct(
+        private DataService $dataService,
+    ) {
+    }
 
-		return new JsonResponse([
-            'data' => $datas,
+    public function get(Request $request): JsonResponse {
+        $page = (int) ($request->query('page') ?? 1);
+        $rows = $this->dataService->getData($page);
+
+        return new JsonResponse([
+            'page' => max(1, $page),
+            'count' => count($rows),
+            'data' => $rows,
         ]);
-	}
+    }
 }
