@@ -1,0 +1,22 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+use EnrolmentSync\Bootstrap;
+use EnrolmentSync\Interfaces\Mcp\McpServer;
+use EnrolmentSync\Interfaces\Mcp\PreviewTokenStore;
+use EnrolmentSync\Interfaces\Mcp\Tools\ApplyImportTool;
+use EnrolmentSync\Interfaces\Mcp\Tools\PreviewImportTool;
+
+$app = Bootstrap::create();
+$tokenStore = new PreviewTokenStore();
+
+$server = new McpServer([
+    new PreviewImportTool($app->importService, $tokenStore),
+    new ApplyImportTool($app->importService, $tokenStore),
+]);
+
+$server->run();
