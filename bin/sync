@@ -5,9 +5,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-// CLI entrypoint for:
-//   php bin/sync create-schema
-//   php bin/sync import --file <csv> [--dry-run] [--format=json|text]
+use EnrolmentSync\Interfaces\Cli\CliApplication;
 
-fwrite(STDERR, "CLI commands not yet implemented.\n");
-exit(1);
+$app = new CliApplication();
+exit($app->run($argv));
