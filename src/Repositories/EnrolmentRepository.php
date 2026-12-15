@@ -44,6 +44,53 @@ final readonly class EnrolmentRepository {
         return $statement->fetchAll();
     }
 
+    /**
+     * @param list<array{email: string, courseCode: string}> $keys
+     * @return array<string, array<string, mixed>> Map of "email\0courseCode" => row
+     */
+    public function findByEmailAndCourseBatch(array $keys): array {
+        if ($keys === []) {
+            return [];
+        }
+
+        $placeholders = [];
+        $params = [];
+        foreach ($keys as $pair) {
+            $placeholders[] = '(?, ?)';
+            $params[] = $pair['email'];
+            $params[] = $pair['courseCode'];
+        }
+
+        $sql = sprintf(
+            'SELECT
+                u.email,
+                u.first_name,
+                u.last_name,
+                u.source_updated_at AS user_source_updated_at,
+                e.course_code,
+                e.role,
+                e.starts_at,
+                e.ends_at,
+                e.status,
+                e.source_updated_at AS enrolment_source_updated_at
+             FROM enrolments e
+             INNER JOIN users u ON u.id = e.user_id
+             WHERE (u.email, e.course_code) IN (%s)',
+            implode(', ', $placeholders),
+        );
+
+        $statement = $this->connection->prepare($sql);
+        $statement->execute($params);
+
+        $map = [];
+        foreach ($statement->fetchAll() as $row) {
+            $key = $row['email'] . "\0" . $row['course_code'];
+            $map[$key] = $row;
+        }
+
+        return $map;
+    }
+
     public function upsert(
         int $userId,
         string $courseCode,
@@ -122,5 +169,52 @@ final readonly class EnrolmentRepository {
         ]);
 
         return $statement->rowCount() > 0;
+    }
+
+    public function initSeenKeysTable(): void {
+        $this->connection->exec(
+            'CREATE TEMP TABLE import_seen_keys (
+                user_id BIGINT NOT NULL,
+                course_code TEXT NOT NULL,
+                PRIMARY KEY (user_id, course_code)
+            ) ON COMMIT DROP',
+        );
+    }
+
+    /**
+     * @param list<array{userId: int, courseCode: string}> $keys
+     */
+    public function markSeenKeysBatch(array $keys): void {
+        if ($keys === []) {
+            return;
+        }
+
+        $placeholders = [];
+        $params = [];
+        foreach ($keys as $pair) {
+            $placeholders[] = '(?, ?)';
+            $params[] = $pair['userId'];
+            $params[] = $pair['courseCode'];
+        }
+
+        $sql = sprintf(
+            'INSERT INTO import_seen_keys (user_id, course_code) VALUES %s ON CONFLICT DO NOTHING',
+            implode(', ', $placeholders),
+        );
+
+        $statement = $this->connection->prepare($sql);
+        $statement->execute($params);
+    }
+
+    public function deleteUnseen(): int {
+        $deleted = $this->connection->exec(
+            'DELETE FROM enrolments e
+             WHERE NOT EXISTS (
+                 SELECT 1 FROM import_seen_keys s
+                 WHERE s.user_id = e.user_id AND s.course_code = e.course_code
+             )',
+        );
+
+        return $deleted === false ? 0 : $deleted;
     }
 }

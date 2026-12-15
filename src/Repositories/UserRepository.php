@@ -12,6 +12,22 @@ final readonly class UserRepository {
     ) {
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findByEmail(string $email): ?array {
+        $statement = $this->connection->prepare('
+            SELECT id, email, first_name, last_name, source_updated_at, created_at, updated_at
+            FROM users
+            WHERE email = :email
+            LIMIT 1
+        ');
+        $statement->execute([':email' => $email]);
+        $row = $statement->fetch();
+
+        return is_array($row) ? $row : null;
+    }
+
     public function upsert(
         string $email,
         string $firstName,

@@ -6,20 +6,22 @@ namespace EnrolmentSync\Interfaces\Api\Controllers;
 
 use EnrolmentSync\Lib\JsonResponse;
 use EnrolmentSync\Lib\Request;
-use EnrolmentSync\Services\DataService;
+use EnrolmentSync\Services\EnrolmentService;
 
 final readonly class DataController {
     public function __construct(
-        private DataService $dataService,
+        private EnrolmentService $enrolmentService,
     ) {
     }
 
     public function get(Request $request): JsonResponse {
-        $page = (int) ($request->query('page') ?? 1);
-        $rows = $this->dataService->getData($page);
+        $page = max(1, (int) ($request->query('page') ?? 1));
+        $limit = max(1, min((int) ($request->query('limit') ?? 50), 500));
+        $rows = $this->enrolmentService->getData($page, $limit);
 
         return new JsonResponse([
-            'page' => max(1, $page),
+            'page' => $page,
+            'limit' => $limit,
             'count' => count($rows),
             'data' => $rows,
         ]);

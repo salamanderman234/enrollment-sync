@@ -25,7 +25,7 @@ final readonly class ApiRoutes {
             'status' => 'ok',
         ]));
 
-        $this->router->register(self::PREFIX . '/data', new DataController($this->app->dataService));
-        $this->router->register(self::PREFIX . '/import', new ImportController());
+        $this->router->register(self::PREFIX . '/data', new DataController($this->app->enrolmentService));
+        $this->router->register(self::PREFIX . '/import', new ImportController($this->app->importService));
     }
 }
