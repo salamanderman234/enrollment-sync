@@ -55,8 +55,8 @@ docker compose exec api php bin/sync import --file sample/enrolments_sample.csv 
 # Apply import to PostgreSQL
 docker compose exec api php bin/sync import --file sample/enrolments_sample.csv
 
-# Verify 200k-row memory limit
-docker compose exec api php -d memory_limit=128M bin/sync import --file path/to/file.csv --dry-run --format=json > /dev/null
+# Verify 128M memory limit
+docker compose exec api php -d memory_limit=128M bin/sync import --file sample/enrolments_sample.csv --dry-run --format=json > /dev/null
 ```
 
 ## MCP Server Usage
